@@ -11,8 +11,10 @@ const tomatoes = [
   { position: [0, 3.8, -3], scale: 2.7, speed: 0.6 },
 ];
 
+const TOMATO_MODEL_URL = `${import.meta.env.BASE_URL}models/Tomato.glb`;
+
 const FloatingTomato = () => {
-  const { scene } = useGLTF("/models/Tomato.glb");
+  const { scene } = useGLTF(TOMATO_MODEL_URL);
 
   const tomatoRefs = useRef([]);
 
@@ -53,6 +55,6 @@ const FloatingTomato = () => {
   );
 };
 
-useGLTF.preload("/models/Tomato.glb");
+useGLTF.preload(TOMATO_MODEL_URL);
 
 export default FloatingTomato;
