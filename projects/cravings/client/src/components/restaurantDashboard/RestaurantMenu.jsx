@@ -3,12 +3,15 @@ import { FaAward } from "react-icons/fa";
 import { LuPencilLine, LuTrash2, LuEye, LuChevronDown } from "react-icons/lu";
 import { AiTwotoneLike } from "react-icons/ai";
 import { IoMdAddCircleOutline } from "react-icons/io";
-import ConfirmModal from "./menuItems/ConfirmModal";
-import AddNewItemModal from "./menuItems/AddNewItemModal";
-import EditOrViewItem from "./menuItems/EditOrViewItem";
-import api from "../../config/ApiConfig";
+import ConfirmModal from "./menuitems/ConfirmModal";
+import AddNewItemModal from "./menuitems/AddNewItemModal";
+import EditOrViewItem from "./menuitems/EditOrViewItem";
 import toast from "react-hot-toast";
 import Loader from "../Loader";
+import {
+  getDemoMenuItems,
+  saveDemoMenuItems,
+} from "../../utils/demoRestaurantStore";
 
 const statusChipStyles = {
   available: "bg-green-100 text-green-700 border border-green-300",
@@ -35,38 +38,23 @@ const RestaurantMenu = () => {
   const fetchMenuItems = async () => {
     try {
       setIsLoading(true);
-      const response = await api.get("/restaurant/menu-items", {
-        params: { t: Date.now() },
-      });
-      setMenuItems(response.data.data);
-    } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          "Unknown error occurred while fetching menu items. Please try again.",
-      );
+      const localItems = getDemoMenuItems().filter((item) => !item.isDeleted);
+      setMenuItems(localItems);
     } finally {
       setIsLoading(false);
     }
   };
   useEffect(() => {
-    queueMicrotask(() => {
-      fetchMenuItems();
-    });
+    fetchMenuItems();
   }, []);
 
   const handleStatusChange = async (itemId, status) => {
-    try {
-      const response = await api.patch(
-        `/restaurant/menu-item/${itemId}/status?status=${encodeURIComponent(status)}`,
-      );
-      toast.success(response.data.message || "Item status updated");
-      await fetchMenuItems();
-    } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          "Unable to update item status. Please try again.",
-      );
-    }
+    const updated = getDemoMenuItems().map((item) =>
+      item._id === itemId ? { ...item, status } : item,
+    );
+    saveDemoMenuItems(updated);
+    toast.success("Item status updated");
+    await fetchMenuItems();
   };
 
   if (isLoading) {

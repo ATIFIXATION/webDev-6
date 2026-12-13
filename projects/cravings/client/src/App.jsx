@@ -3,11 +3,12 @@ import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 
-import Intro from "./pages/Intro";
+import Intro from "./pages/intro";
 import Home from "./pages/home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Contact from "./pages/contact";
+import Recommendations from "./pages/Recommendations";
 
 // Dashboards
 import CustomerDashboard from "./pages/dashboard/CustomerDashboard";
@@ -81,6 +82,17 @@ function App() {
             <>
               <Header />
               <Contact />
+              <Footer />
+            </>
+          }
+        />
+
+        <Route
+          path="/recommendations"
+          element={
+            <>
+              <Header />
+              <Recommendations />
               <Footer />
             </>
           }

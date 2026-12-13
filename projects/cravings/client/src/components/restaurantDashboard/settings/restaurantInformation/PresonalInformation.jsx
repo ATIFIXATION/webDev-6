@@ -76,11 +76,16 @@ const PresonalInformation = () => {
       <div className="bg-(--color-base-100) rounded-lg p-3 flex items-center gap-3">
         <div className="relative">
           <div className="w-26 h-26">
-            <img
-              src={profilePicPreview || user.photo.url}
-              alt="Profile"
-              className="w-full h-full rounded-xl object-cover border-2 border-(--color-primary)"
-            />
+                  <img
+                    src={
+                      profilePicPreview ||
+                      user?.photo?.url ||
+                      user?.photo ||
+                      "https://placehold.co/200x200?text=U"
+                    }
+                    alt="Profile"
+                    className="w-full h-full rounded-xl object-cover border-2 border-(--color-primary)"
+                  />
           </div>
 
           {editingProfile && (

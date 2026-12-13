@@ -1,19 +1,29 @@
-import React, { useState, useEffect } from "react";
-import { useAuth } from "../../../../context/AuthContext";
+import { useState } from "react";
 import { MdEdit } from "react-icons/md";
-import api from "../../../../config/ApiConfig";
 import toast from "react-hot-toast";
+import {
+  AMBIENCE_OPTIONS,
+  BHOPAL_AREAS,
+} from "../../../../data/bhopalRestaurants";
+import {
+  getDemoRestaurantProfile,
+  saveDemoRestaurantProfile,
+} from "../../../../utils/demoRestaurantStore";
 
 const RestaurantInformation = () => {
-  const { user, setUser } = useAuth();
-
   // Common State variables
   const [isLoading, setIsLoading] = useState(false);
 
   // Restaurant handlers
-  const [restaurantData, setRestaurantData] = useState(
-    JSON.parse(sessionStorage.getItem("cravingRestaurant")) || [],
-  );
+  const [restaurantData, setRestaurantData] = useState(() => {
+    const demo = getDemoRestaurantProfile();
+    if (demo) return demo;
+    try {
+      return JSON.parse(sessionStorage.getItem("cravingRestaurant")) || {};
+    } catch {
+      return {};
+    }
+  });
   const [editingRestaurant, setEditingRestaurant] = useState(false);
   const [restaurantFormData, setRestaurantFormData] = useState({
     restaurantName: restaurantData?.restaurantName || "",
@@ -22,8 +32,14 @@ const RestaurantInformation = () => {
     cuisineTypes: restaurantData?.cuisineTypes?.join(", ") || "",
     contactEmail: restaurantData?.contactDetails?.email || "",
     contactPhone: restaurantData?.contactDetails?.phone || "",
-    openingTime: restaurantData?.servingHours?.openingTime || "",
-    closingTime: restaurantData?.servingHours?.closingTime || "",
+    openingTime: restaurantData?.servingHours?.openingTime || "12:00",
+    closingTime: restaurantData?.servingHours?.closingTime || "23:30",
+    area: restaurantData?.area || "MP Nagar",
+    ambience: restaurantData?.ambience || "Family Dining",
+    priceForTwo: restaurantData?.priceForTwo || "750",
+    maxGroupSize: restaurantData?.maxGroupSize || "8",
+    seatsVacant: restaurantData?.seatsVacant !== false,
+    openSeats: restaurantData?.openSeats ?? "10",
   });
 
   const handleRestaurantChange = (e) => {
@@ -37,25 +53,12 @@ const RestaurantInformation = () => {
   const handleSaveRestaurant = async () => {
     try {
       setIsLoading(true);
-
-      // Prepare payload for restaurant update
-      console.log("restaurantFormData", restaurantFormData);
-
-      const res = await api.put(
-        `/restaurant/update-restaurant-info`,
-        restaurantFormData,
-      );
-      setRestaurantData(res.data.data);
-      sessionStorage.setItem(
-        "cravingRestaurant",
-        JSON.stringify(res.data.data),
-      );
+      const saved = saveDemoRestaurantProfile(restaurantFormData);
+      setRestaurantData(saved);
       setEditingRestaurant(false);
-      toast.success("Restaurant information updated successfully!");
+      toast.success("Restaurant profile saved & synced to Bhopal Recommendations!");
     } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Failed to update restaurant",
-      );
+      toast.error(error.message || "Failed to update restaurant");
     } finally {
       setIsLoading(false);
     }
@@ -64,15 +67,19 @@ const RestaurantInformation = () => {
   const handleCancelRestaurant = () => {
     setRestaurantFormData({
       restaurantName: restaurantData?.restaurantName || "",
-
       description: restaurantData?.description || "",
       restaurantType: restaurantData?.restaurantType || "",
       cuisineTypes: restaurantData?.cuisineTypes?.join(", ") || "",
-      isOpen: restaurantData?.isOpen || false,
       contactEmail: restaurantData?.contactDetails?.email || "",
       contactPhone: restaurantData?.contactDetails?.phone || "",
-      openingTime: restaurantData?.servingHours?.openingTime || "",
-      closingTime: restaurantData?.servingHours?.closingTime || "",
+      openingTime: restaurantData?.servingHours?.openingTime || "12:00",
+      closingTime: restaurantData?.servingHours?.closingTime || "23:30",
+      area: restaurantData?.area || "MP Nagar",
+      ambience: restaurantData?.ambience || "Family Dining",
+      priceForTwo: restaurantData?.priceForTwo || "750",
+      maxGroupSize: restaurantData?.maxGroupSize || "8",
+      seatsVacant: restaurantData?.seatsVacant !== false,
+      openSeats: restaurantData?.openSeats ?? "10",
     });
     setEditingRestaurant(false);
   };
@@ -214,6 +221,80 @@ const RestaurantInformation = () => {
                 disabled={!editingRestaurant}
               />
             </div>
+          </div>
+
+          <div className="w-full">
+            <label className="text-xs font-semibold">Bhopal Area</label>
+            <select
+              name="area"
+              value={restaurantFormData?.area || "MP Nagar"}
+              onChange={handleRestaurantChange}
+              className={`w-full px-1.5 py-1 border border-(--color-secondary) ${editingRestaurant ? "bg-white" : "bg-(--color-base-100)"} rounded`}
+              disabled={!editingRestaurant}
+            >
+              {BHOPAL_AREAS.map((area) => (
+                <option key={area} value={area}>
+                  {area}, Bhopal
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="w-full">
+            <label className="text-xs font-semibold">Ambience Style</label>
+            <select
+              name="ambience"
+              value={restaurantFormData?.ambience || "Family Dining"}
+              onChange={handleRestaurantChange}
+              className={`w-full px-1.5 py-1 border border-(--color-secondary) ${editingRestaurant ? "bg-white" : "bg-(--color-base-100)"} rounded`}
+              disabled={!editingRestaurant}
+            >
+              {AMBIENCE_OPTIONS.filter((a) => a !== "All").map((amb) => (
+                <option key={amb} value={amb}>
+                  {amb}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="w-full grid grid-cols-2 gap-2">
+            <div className="w-full">
+              <label className="text-xs font-semibold">Price for Two (₹)</label>
+              <input
+                type="number"
+                name="priceForTwo"
+                value={restaurantFormData?.priceForTwo || ""}
+                onChange={handleRestaurantChange}
+                className={`w-full px-1.5 py-1 border border-(--color-secondary) ${editingRestaurant ? "bg-white" : "bg-(--color-base-100)"} rounded`}
+                disabled={!editingRestaurant}
+              />
+            </div>
+
+            <div className="w-full">
+              <label className="text-xs font-semibold">Seating Cap.</label>
+              <input
+                type="number"
+                name="maxGroupSize"
+                value={restaurantFormData?.maxGroupSize || ""}
+                onChange={handleRestaurantChange}
+                className={`w-full px-1.5 py-1 border border-(--color-secondary) ${editingRestaurant ? "bg-white" : "bg-(--color-base-100)"} rounded`}
+                disabled={!editingRestaurant}
+              />
+            </div>
+          </div>
+
+          <div className="w-full flex items-center gap-3 pt-4">
+            <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input
+                type="checkbox"
+                name="seatsVacant"
+                checked={!!restaurantFormData?.seatsVacant}
+                onChange={handleRestaurantChange}
+                disabled={!editingRestaurant}
+                className="w-4 h-4 accent-[#bd775c]"
+              />
+              Seats Vacant Now
+            </label>
           </div>
 
           <div className="w-full col-span-1 md:col-span-3">

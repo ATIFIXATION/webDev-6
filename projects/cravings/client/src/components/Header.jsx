@@ -6,7 +6,8 @@ import { useAuth } from "../context/AuthContext";
 import { AiOutlineLogout } from "react-icons/ai";
 
 function Header() {
-  const { isLogin, logout } = useAuth();
+  const { isLogin, logout, user } = useAuth();
+  const dashboardPath = `/${user?.registerAs || "customer"}/dashboard`;
 
   return (
     <header className="relative bg-[#eb7340] shadow-lg sticky top-0 z-50">
@@ -38,6 +39,13 @@ function Header() {
           </Link>
 
           <Link
+            to="/recommendations"
+            className="text-white px-5 py-2 rounded-full hover:bg-white/20 transition"
+          >
+            Recommendations
+          </Link>
+
+          <Link
             to="/contact"
             className="text-white px-5 py-2 rounded-full hover:bg-white/20 transition"
           >
@@ -56,6 +64,12 @@ function Header() {
 
         {/* Right Side */}
         <div className="flex items-center gap-4">
+          <Link
+            to="/recommendations"
+            className="md:hidden bg-orange-900/80 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-orange-900 transition"
+          >
+            Discover
+          </Link>
           {!isLogin ? (
             <Link
               to="/register"
@@ -66,7 +80,7 @@ function Header() {
           ) : (
             <>
               <Link
-                to="/dashboard/overview"
+                to={dashboardPath}
                 className="bg-blue-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-700 transition"
               >
                 Dashboard

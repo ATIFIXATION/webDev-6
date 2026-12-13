@@ -1,12 +1,12 @@
 import React from "react";
-import { MdDashboard } from "react-icons/md";
+import { MdDashboard, MdRestaurantMenu } from "react-icons/md";
 import { FaShoppingCart } from "react-icons/fa";
-import { MdFavoriteBorder } from "react-icons/md";
 import { IoMdSettings } from "react-icons/io";
 
 const RestaurantSidebar = ({ activeTab, setActiveTab }) => {
   const mainTabs = [
     { name: "Overview", value: "overview", icon: <MdDashboard /> },
+    { name: "Menu", value: "menu", icon: <MdRestaurantMenu /> },
     { name: "Orders", value: "orders", icon: <FaShoppingCart /> },
   ];
 

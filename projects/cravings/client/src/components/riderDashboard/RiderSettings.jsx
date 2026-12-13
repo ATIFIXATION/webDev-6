@@ -115,7 +115,12 @@ const RiderSetting = () => {
               <div className="relative">
                 <div className="w-36 h-36">
                   <img
-                    src={profilePicPreview || user.photo.url}
+                    src={
+                      profilePicPreview ||
+                      user?.photo?.url ||
+                      user?.photo ||
+                      "https://placehold.co/200x200?text=R"
+                    }
                     alt="Profile"
                     className="w-full h-full rounded-full object-cover border-2 border-(--color-primary)"
                   />

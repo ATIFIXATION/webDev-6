@@ -1,8 +1,8 @@
 import React from "react";
 import { IoMdCloseCircleOutline } from "react-icons/io";
-import api from "../../../config/ApiConfig";
 import toast from "react-hot-toast";
 import { FaRegFileImage } from "react-icons/fa";
+import { addDemoMenuItem } from "../../../utils/demoRestaurantStore";
 
 const itemCategories = [
   "Appetizer",
@@ -54,7 +54,6 @@ const AddNewItemModal = ({ isOpen, onClose, onActionSuccess }) => {
 
   const [previewImage, setPreviewImage] = React.useState(null);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [itemImage, setItemImage] = React.useState(null);
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -65,35 +64,30 @@ const AddNewItemModal = ({ isOpen, onClose, onActionSuccess }) => {
   };
 
   const handleAddNewItem = async () => {
+    if (
+      !newItemFormData.itemName ||
+      !newItemFormData.price ||
+      !newItemFormData.category ||
+      !newItemFormData.foodType
+    ) {
+      toast.error("Please fill item name, price, category, and food type.");
+      return;
+    }
+
     try {
       setIsLoading(true);
-      console.log(newItemFormData);
-
-      const formData = new FormData();
-      formData.append("itemName", newItemFormData.itemName);
-      formData.append("description", newItemFormData.description);
-      formData.append("price", newItemFormData.price);
-      formData.append("category", newItemFormData.category);
-      formData.append("foodType", newItemFormData.foodType);
-      formData.append("status", newItemFormData.status);
-      formData.append("isTopRated", newItemFormData.isTopRated);
-      formData.append("isRecommended", newItemFormData.isRecommended);
-      formData.append("isNew", newItemFormData.isNew);
-      formData.append("isDeleted", newItemFormData.isDeleted);
-
-      if (itemImage) {
-        formData.append("itemImage", itemImage);
-      }
-
-      const res = await api.post("/restaurant/add-menu-item", formData);
-      toast.success(res.data.message);
+      addDemoMenuItem({
+        ...newItemFormData,
+        imageUrl: previewImage || undefined,
+      });
+      toast.success("Menu item added & synced to restaurant catalog!");
       if (onActionSuccess) {
         await onActionSuccess();
       }
       handleOnClose();
     } catch (error) {
       toast.error(
-        error.response?.data?.message ||
+        error.message ||
           "Unknown error occurred while adding the item. Please try again.",
       );
     } finally {
@@ -114,14 +108,13 @@ const AddNewItemModal = ({ isOpen, onClose, onActionSuccess }) => {
       isDeleted: false,
     });
     setPreviewImage(null);
-    setItemImage(null);
     onClose();
   };
 
   if (!isOpen) return null;
   return (
     <>
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+      <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center">
         <div className="bg-white p-6 rounded-lg w-5xl">
           <header className="flex justify-between items-center border-b border-(--color-secondary) pb-2 mb-4">
             <h2 className="text-lg font-semibold">Add New Item</h2>
@@ -160,8 +153,9 @@ const AddNewItemModal = ({ isOpen, onClose, onActionSuccess }) => {
                     name="itemImage"
                     onChange={(e) => {
                       const file = e.target.files[0];
-                      setItemImage(file);
-                      setPreviewImage(URL.createObjectURL(file));
+                      if (file) {
+                        setPreviewImage(URL.createObjectURL(file));
+                      }
                     }}
                     className="hidden"
                   />

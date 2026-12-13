@@ -33,7 +33,7 @@ function Footer() {
               Home
             </Link>
 
-            <Link to="/contact-us" className="hover:text-orange-200">
+            <Link to="/contact" className="hover:text-orange-200">
               Contact
             </Link>
 
